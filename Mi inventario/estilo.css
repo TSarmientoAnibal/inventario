@@ -77,7 +77,7 @@ header h1 {
 .total-semana { background-color: #17a2b8; }
 .total-mes { background-color: #6f42c1; }
 
-.seccion-formulario, .seccion-movimientos, .seccion-tabla {
+.seccion-formulario, .seccion-movimientos, .seccion-tabla, .seccion-ventas {
     background: white;
     border-radius: 12px;
     padding: 25px;

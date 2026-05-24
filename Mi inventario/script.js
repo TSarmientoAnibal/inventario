@@ -1,9 +1,10 @@
 // ==============================================
-// SISTEMA DE INVENTARIO - VERSIÓN FIREBASE (NO FALLA)
+// SISTEMA DE INVENTARIO - VERSIÓN FIREBASE
 // ==============================================
 let inventario = [];
 let ventas = [];
 let indiceEdicion = null;
+let stockBajoNotificado = false;
 
 // 🔴 PEGA AQUÍ TUS DATOS DE FIREBASE (LO QUE COPIASTE ARRIBA)
 const firebaseConfig = {
@@ -38,7 +39,6 @@ const btnCancelar = document.getElementById('btnCancelar');
 const tituloForm = document.getElementById('titulo-form');
 const btnImprimir = document.getElementById('btnImprimir');
 const btnImprimirStockBajo = document.getElementById('btnImprimirStockBajo');
-const btnPDF = document.getElementById('btnPDF');
 const btnImprimirVentas = document.getElementById('btnImprimirVentas');
 const ventasFecha = document.getElementById('ventasFecha');
 const cerrarModalImagenBtn = document.getElementById('cerrarModalImagen');
@@ -61,11 +61,11 @@ window.addEventListener('load', () => {
     if (productoMovimiento) productoMovimiento.addEventListener('change', calcularTotalVenta);
     if (cantidadMovimiento) cantidadMovimiento.addEventListener('input', calcularTotalVenta);
     if (rebajaVenta) rebajaVenta.addEventListener('input', calcularTotalVenta);
+    if (tipoMovimiento) tipoMovimiento.addEventListener('change', calcularTotalVenta);
     if (filtroCategoria) filtroCategoria.addEventListener('change', actualizarTabla);
     if (movimientoCategoria) movimientoCategoria.addEventListener('change', () => llenarSelectProductos(movimientoCategoria.value));
     if (btnImprimir) btnImprimir.addEventListener('click', () => window.print());
     if (btnImprimirStockBajo) btnImprimirStockBajo.addEventListener('click', imprimirStockBajo);
-    if (btnPDF) btnPDF.addEventListener('click', generarPDF);
     if (btnImprimirVentas) btnImprimirVentas.addEventListener('click', imprimirVentas);
     if (ventasFecha) ventasFecha.addEventListener('change', () => llenarListaVentas());
     if (imagenInput) imagenInput.addEventListener('change', procesarImagen);
@@ -103,7 +103,10 @@ function cargarDatosEnTiempoReal() {
             Object.values(datos).forEach(prod => inventario.push(prod));
         }
         actualizarTabla();
-        if (btnImprimirStockBajo) verificarStockBajo();
+        if (btnImprimirStockBajo && !stockBajoNotificado) {
+            verificarStockBajo();
+            stockBajoNotificado = true;
+        }
         llenarSelectProductos(movimientoCategoria ? movimientoCategoria.value : undefined);
     });
 
@@ -146,11 +149,13 @@ async function guardarVentaDB(venta) {
 }
 
 function calcularTotalVenta() {
+    if (!tipoMovimiento || !productoMovimiento || !totalVentaCalculado) return;
     if (tipoMovimiento.value !== 'venta' || !productoMovimiento.value) {
         totalVentaCalculado.value = 'S/ 0.00';
         return;
     }
     const prod = inventario.find(p => p.id == productoMovimiento.value);
+    if (!prod) { totalVentaCalculado.value = 'S/ 0.00'; return; }
     const cant = Number(cantidadMovimiento.value) || 0;
     const reb = Number(rebajaVenta.value) || 0;
     const total = (prod.precioVenta * cant) - reb;
@@ -181,8 +186,6 @@ function procesarImagen(event) {
     lector.readAsDataURL(archivo);
 }
 
-
-
 // ==============================================
 // AGREGAR / EDITAR PRODUCTO
 // ==============================================
@@ -191,7 +194,7 @@ function handleProductoSubmit(event) {
 
     const producto = {
         id: indiceEdicion !== null ? inventario[indiceEdicion].id : Date.now(),
-        imagen: vistaImagen.src,
+        imagen: vistaImagen ? vistaImagen.src : '',
         nombre: document.getElementById('nombre').value.trim(),
         categoria: document.getElementById('categoria').value.trim(),
         precioCompra: Number(document.getElementById('precioCompra').value) || 0,
@@ -211,13 +214,14 @@ function handleProductoSubmit(event) {
 
 function resetFormProducto() {
     indiceEdicion = null;
-    tituloForm.textContent = 'Agregar Nuevo Producto';
-    btnCancelar.style.display = 'none';
-    formProducto.reset();
-    vistaImagen.src = '';
-    vistaImagen.style.display = 'none';
+    if (tituloForm) tituloForm.textContent = 'Agregar Nuevo Producto';
+    if (btnCancelar) btnCancelar.style.display = 'none';
+    if (formProducto) formProducto.reset();
+    if (vistaImagen) {
+        vistaImagen.src = '';
+        vistaImagen.style.display = 'none';
+    }
 }
-
 
 
 // ==============================================
@@ -228,6 +232,9 @@ function handleMovimiento() {
     const tipo = tipoMovimiento.value;
     const cant = Number(cantidadMovimiento.value);
     const reb = Number(rebajaVenta.value) || 0;
+
+    if (!id) return alert('Selecciona un producto');
+    if (!cant || cant <= 0) return alert('Ingresa una cantidad válida mayor a 0');
 
     const prod = inventario.find(p => p.id === id);
     if (!prod) return alert('Producto no encontrado');
@@ -262,8 +269,9 @@ function actualizarStockYGuardar(prod, tipo, cant) {
     guardarProductoDB(prod).then(ok => {
         if (ok) {
             alert('✅ Movimiento registrado y guardado.');
-            cantidadMovimiento.value = '';
-            rebajaVenta.value = '0';
+            if (cantidadMovimiento) cantidadMovimiento.value = '';
+            if (rebajaVenta) rebajaVenta.value = '0';
+            if (totalVentaCalculado) totalVentaCalculado.value = 'S/ 0.00';
         } else {
             alert('❌ Error al actualizar stock');
         }
@@ -368,10 +376,13 @@ function llenarSelectProductos(categoria) {
 // CÁLCULO DE TOTALES
 // ==============================================
 function calcularTotalesVentas() {
-    const hoy = new Date();
-    const inicioDia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
-    const inicioSemana = new Date(hoy.setDate(hoy.getDate() - hoy.getDay())).getTime();
-    const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1).getTime();
+    if (!totalDiaEl || !totalSemanaEl || !totalMesEl) return;
+
+    const ahora = new Date();
+    const inicioDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
+    const diaSemana = ahora.getDay();
+    const inicioSemana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - diaSemana).getTime();
+    const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1).getTime();
 
     let dia = 0, semana = 0, mes = 0;
 
@@ -389,15 +400,6 @@ function calcularTotalesVentas() {
     totalSemanaEl.textContent = `S/ ${semana.toFixed(2)}`;
     totalMesEl.textContent = `S/ ${mes.toFixed(2)}`;
 }
-
-/*function generarPDF() {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    doc.text(`Reporte Inventario - ${new Date().toLocaleString()}`, 15, 15);
-    const datos = inventario.map(p => [p.nombre, p.categoria, `S/${p.precioCompra.toFixed(2)}`, `S/${p.precioVenta.toFixed(2)}`, p.stock]);
-    doc.autoTable({ startY: 25, head: [['Producto', 'Cat', 'P.Compra', 'P.Venta', 'Stock']], body: datos });
-    doc.save('inventario.pdf');
-}*/
 
 function verificarStockBajo() {
     const productosBajos = inventario.filter(p => Number(p.stock) <= 1);
@@ -465,7 +467,7 @@ function llenarListaVentas() {
 
     // Aplicar filtro por la fecha seleccionada (si existe)
     const rango = getRangoFechasSeleccionado();
-    const ventasFiltradas = aplicarFiltroFecha(ventas, rango.start, rango.end);
+    const ventasFiltradas = aplicarFiltroFecha(ventas, rango);
 
     if (!ventasFiltradas.length) {
         cuerpoVentas.innerHTML = `<tr><td colspan="7" style="padding:20px;text-align:center;">No hay ventas para la fecha seleccionada</td></tr>`;
@@ -528,7 +530,7 @@ function imprimirVentas() {
                 tfoot th, tfoot td { background-color: #d8e2ef; font-weight: 700; }
             </style>`;
         const rango = getRangoFechasSeleccionado();
-        const ventasFiltradas = aplicarFiltroFecha(ventas, rango.start, rango.end);
+        const ventasFiltradas = aplicarFiltroFecha(ventas, rango);
         const filas = ventasFiltradas.length ? ventasFiltradas.map(v => {
             const precioCompra = obtenerPrecioCompraVenta(v);
             const descuento = Number(v.rebajaAplicada || 0);
@@ -563,37 +565,22 @@ function imprimirVentas() {
 }
 
 function getRangoFechasSeleccionado() {
-    let start = null, end = null;
     if (ventasFecha && ventasFecha.value) {
-        const d = new Date(ventasFecha.value);
-        start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-        end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23,59,59,999).getTime();
+        return { fecha: ventasFecha.value };
     }
-    return { start, end };
+    return { fecha: null };
 }
 
-function aplicarFiltroFecha(lista, start, end) {
-    // Si hay un selector `ventasFecha`, comparar por la fecha local (YYYY-MM-DD)
-    if (ventasFecha && ventasFecha.value) {
-        const sel = ventasFecha.value; // formato YYYY-MM-DD
-        return lista.filter(v => {
-            try {
-                const sd = new Date(v.fecha);
-                const y = sd.getFullYear();
-                const m = String(sd.getMonth() + 1).padStart(2, '0');
-                const d = String(sd.getDate()).padStart(2, '0');
-                return `${y}-${m}-${d}` === sel;
-            } catch (e) { return false; }
-        });
-    }
-
-    if (!start && !end) return lista.slice();
+function aplicarFiltroFecha(lista, rango) {
+    if (!rango.fecha) return lista.slice();
+    const sel = rango.fecha;
     return lista.filter(v => {
         try {
-            const t = new Date(v.fecha).getTime();
-            if (start && t < start) return false;
-            if (end && t > end) return false;
-            return true;
+            const sd = new Date(v.fecha);
+            const y = sd.getFullYear();
+            const m = String(sd.getMonth() + 1).padStart(2, '0');
+            const d = String(sd.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}` === sel;
         } catch (e) { return false; }
     });
 }
