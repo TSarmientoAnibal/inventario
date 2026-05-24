@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Inventario</title>
+    <link rel="stylesheet" href="estilo.css" />
+    <!-- Librería para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  </head>
+  <body>
+    <div class="contenedor-principal">
+      <header>
+        <h1>💰 Total de Ventas Realizadas</h1>
+        <p>Registra tus ventas y compras aquí</p>
+      </header>
+
+      <!-- 📊 SECCIÓN DE TOTALES DE VENTAS -->
+      <section class="seccion-totales">
+        <div class="cuadros-totales">
+          <div class="cuadro total-dia">
+            <h3>Ventas del Día</h3>
+            <p id="totalDia">S/ 0.00</p>
+          </div>
+          <div class="cuadro total-semana">
+            <h3>Ventas de la Semana</h3>
+            <p id="totalSemana">S/ 0.00</p>
+          </div>
+          <div class="cuadro total-mes">
+            <h3>Ventas del Mes</h3>
+            <p id="totalMes">S/ 0.00</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ✅ SECCIÓN DE COMPRA / VENTA -->
+      <section class="seccion-movimientos">
+        <h2>📥📤 Registrar Compra o Venta</h2>
+        <div class="form-movimiento">
+          <div class="dos-columnas">
+            <div class="grupo-formulario">
+              <label>Seleccionar Categoría:</label>
+              <select id="movimientoCategoria">
+                <option value="">-- Elija categoría --</option>
+                <option value="lentes">Lentes</option>
+                <option value="control">Control</option>
+                <option value="antenas">Antenas</option>
+                <option value="cargadores">Cargadores</option>
+                <option value="accesorios">Accesorios</option>
+                <option value="otros">Otros</option>
+              </select>
+            </div>
+
+            <div class="grupo-formulario">
+              <label>Seleccionar Producto:</label>
+              <select id="productoMovimiento" required>
+                <option value="">-- Elija un producto --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dos-columnas">
+            <div class="grupo-formulario">
+              <label>Tipo de Movimiento:</label>
+              <select id="tipoMovimiento">
+                <option value="venta">Venta (- Stock)</option>
+                <option value="compra">Compra (+ Stock)</option>
+              </select>
+            </div>
+            <div class="grupo-formulario">
+              <label>Cantidad:</label>
+              <input type="number" id="cantidadMovimiento" min="1" required />
+            </div>
+            <div class="grupo-formulario">
+              <label>Descuento (S/):</label>
+              <input type="number" id="rebajaVenta" min="0" step="0.01" placeholder="Ej: 2.00" />
+            </div>
+            <div class="grupo-formulario">
+              <label>Total a Cobrar:</label>
+              <input type="text" id="totalVentaCalculado" value="S/ 0.00" readonly class="campo-solo-lectura" />
+            </div>
+          </div>
+
+          <button id="guardarMovimiento" class="btn-principal">Registrar Movimiento</button>
+        </div>
+      </section>
+
+      <div class="botones-reporte" style="justify-content:center; margin-top:10px; gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <label style="font-weight:600;">Fecha:</label>
+          <input type="date" id="ventasFecha" />
+        </div>
+        <button id="btnImprimirVentas" class="btn-principal">🧾 Imprimir Ventas</button>
+
+        <a class="btn-principal" href="inventario.html">Ir al Inventario</a>
+      </div>
+      <!-- 📈 LISTADO DE VENTAS -->
+      <section class="seccion-ventas">
+        <h2>📈 Ventas Realizadas</h2>
+        <div class="contenedor-tabla" id="areaImpresionVentas">
+          <table id="tablaVentas">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Compra</th>
+                <th>P.Unit</th>
+                <th>Descuento</th>
+                <th>Importe</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoVentas">
+              <!-- filas generadas dinámicamente -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colspan="2">Totales</th>
+                <th id="totalCantidadVentas">0</th>
+                <th id="totalCompraVentas">S/ 0.00</th>
+                <th></th>
+                <th id="totalDescuentoVentas">S/ 0.00</th>
+                <th id="totalGeneralVentas">S/ 0.00</th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- Tu script -->
+    <script src="script.js"></script>
+  </body>
+</html>

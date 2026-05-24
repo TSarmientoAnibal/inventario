@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario - Sistema de Inventario de Productos</title>
+    <link rel="stylesheet" href="estilo.css" />
+    <!-- Librería para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  </head>
+  <body>
+    <div class="contenedor-principal">
+      <header>
+        <h1>📦 Sistema de Inventario de Productos</h1>
+        <p>Imprimir listado</p>
+        <div class="botones-reporte">
+          <a href="index.html" class="btn-principal" style="margin-right:8px;">🏠 Inicio</a>
+          <button id="btnImprimir" class="btn-principal">🖨️ Imprimir Inventario</button>
+          <button id="btnImprimirStockBajo" class="btn-principal">🖨️ Imprimir Stock 0/1</button>
+        </div>
+      </header>
+
+      <!-- Formulario de Registro de Producto -->
+      <section class="seccion-formulario">
+        <h2 id="titulo-form">Agregar Nuevo Producto</h2>
+        <form id="formProducto">
+          <div class="grupo-formulario">
+            <label>Imagen del Producto (192x192px):</label>
+            <input type="file" id="imagenInput" accept="image/*" />
+            <div class="vista-previa">
+              <img id="vistaImagen" src="" alt="Vista previa" style="display: none;" />
+            </div>
+          </div>
+
+          <div class="dos-columnas">
+            <div class="grupo-formulario">
+              <label>Nombre del Producto:</label>
+              <input type="text" id="nombre" required placeholder="Ej: Lentes de Sol" />
+            </div>
+            <div class="grupo-formulario">
+              <label>Categoría:</label>
+              <select id="categoria" required>
+                <option value="lentes">Lentes</option>
+                <option value="control">Control</option>
+                <option value="antenas">Antenas</option>
+                <option value="cargadores">Cargadores</option>
+                <option value="accesorios">Accesorios</option>
+                <option value="otros">Otros</option>
+              </select>
+            </div>
+            <div class="grupo-formulario">
+              <label>Precio Compra (S/):</label>
+              <input type="number" id="precioCompra" step="0.01" min="0" required />
+            </div>
+            <div class="grupo-formulario">
+              <label>Precio Venta Base (S/):</label>
+              <input type="number" id="precioVenta" step="0.01" min="0" required placeholder="Ej: 10.00" />
+            </div>
+            <div class="grupo-formulario">
+              <label>Stock Inicial:</label>
+              <input type="number" id="stock" min="0" required />
+            </div>
+          </div>
+
+          <div class="botones-form">
+            <button type="submit" class="btn-principal">Guardar Producto</button>
+            <button type="reset" class="btn-secundario" id="btnCancelar" style="display: none;">Cancelar Edición</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tabla de Inventario -->
+      <section class="seccion-tabla">
+        <h2>📋 Listado de Productos y Stock</h2>
+        <div class="filtro-categoria">
+          <label>Filtrar por categoría:</label>
+          <select id="filtroCategoria">
+            <option value="todos">Todos</option>
+            <option value="lentes">Lentes</option>
+            <option value="control">Control</option>
+            <option value="antenas">Antenas</option>
+            <option value="cargadores">Cargadores</option>
+            <option value="accesorios">Accesorios</option>
+            <option value="otros">Otros</option>
+          </select>
+        </div>
+
+        <div class="contenedor-tabla" id="areaImpresion">
+          <table id="tablaInventario">
+            <thead>
+              <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Precio Compra</th>
+                <th>Precio Venta Base</th>
+                <th>Stock Actual</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTabla">
+              <!-- Aquí se llenan los datos dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      
+
+      <div id="modalImagen" class="modal-imagen" style="display:none;">
+        <div class="modal-contenido">
+          <button id="cerrarModalImagen" class="btn-secundario">Cerrar</button>
+          <img id="imagenGrande" src="" alt="Imagen ampliada" />
+          <p id="tituloImagenGrande"></p>
+        </div>
+      </div>
+
+      <div class="botones-reporte" style="justify-content:center; margin-top:20px;">
+        <a class="btn-principal" href="index.html">🏠 Inicio</a>
+      </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- Tu script -->
+    <script src="script.js"></script>
+  </body>
+</html>

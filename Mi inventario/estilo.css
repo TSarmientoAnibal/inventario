@@ -1,0 +1,375 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+    background-color: #f0f4f8;
+    color: #2d3748;
+    line-height: 1.6;
+    padding: 20px;
+}
+
+.contenedor-principal {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+header h1 {
+    color: #2b6cb0;
+    font-size: 1.8rem;
+    margin-bottom: 5px;
+}
+
+.botones-reporte {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* ✅ ESTILOS PARA LOS TOTALES DE VENTAS */
+.seccion-totales {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.cuadros-totales {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    text-align: center;
+}
+
+.cuadro {
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+}
+
+.cuadro h3 {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    opacity: 0.9;
+}
+
+.cuadro p {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+.total-dia { background-color: #28a745; }
+.total-semana { background-color: #17a2b8; }
+.total-mes { background-color: #6f42c1; }
+
+.seccion-formulario, .seccion-movimientos, .seccion-tabla {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+h2 {
+    color: #2d3748;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.grupo-formulario {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #4a5568;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+/* ✅ Estilo para campo de solo lectura */
+.campo-solo-lectura {
+    background-color: #f1f3f5;
+    color: #2b6cb0;
+    font-weight: bold;
+    cursor: not-allowed;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+.dos-columnas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.vista-previa {
+    margin-top: 10px;
+}
+
+.vista-previa img {
+    width: 192px;
+    height: 192px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #e2e8f0;
+}
+
+.botones-form, .form-movimiento {
+    margin-top: 20px;
+}
+
+.btn-principal {
+    background-color: #2b6cb0;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.3s;
+    margin-right: 10px;
+}
+
+.btn-principal:hover {
+    background-color: #2c5282;
+}
+
+.btn-secundario {
+    background-color: #e2e8f0;
+    color: #2d3748;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.btn-secundario:hover {
+    background-color: #cbd5e0;
+}
+
+.filtro-categoria {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 300px;
+}
+
+.contenedor-tabla {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background-color: #f4f4f4;
+    padding: 14px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #2d3748;
+    border: 1px solid #888;
+}
+
+#tablaVentas th:nth-child(1),
+#tablaVentas td:nth-child(1) {
+    background: #e8f0ff;
+}
+#tablaVentas th:nth-child(2),
+#tablaVentas td:nth-child(2) {
+    background: #fff7e8;
+}
+#tablaVentas th:nth-child(3),
+#tablaVentas td:nth-child(3) {
+    background: #e8fff5;
+}
+#tablaVentas th:nth-child(4),
+#tablaVentas td:nth-child(4) {
+    background: #fff0f2;
+}
+#tablaVentas th:nth-child(5),
+#tablaVentas td:nth-child(5) {
+    background: #f2e8ff;
+}
+#tablaVentas th:nth-child(6),
+#tablaVentas td:nth-child(6) {
+    background: #fff4e8;
+}
+#tablaVentas th:nth-child(7),
+#tablaVentas td:nth-child(7) {
+    background: #e8ffe8;
+}
+#tablaVentas tfoot th,
+#tablaVentas tfoot td {
+    background: #d8e2ef;
+    font-weight: 700;
+}
+
+.stock-bajo td {
+    background: #fff0f0;
+}
+
+#areaImpresionVentas {
+    background: white;
+    padding: 16px;
+    border-radius: 12px;
+}
+
+td {
+    padding: 12px;
+    border: 1px solid #888;
+    vertical-align: middle;
+}
+
+tr:hover {
+    background-color: #f7fafc;
+}
+
+td img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.btn-editar, .btn-eliminar {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    margin-right: 5px;
+}
+
+.btn-editar {
+    background-color: #38a169;
+    color: white;
+}
+
+.btn-editar:hover {
+    background-color: #2f855a;
+}
+
+.btn-eliminar {
+    background-color: #e53e3e;
+    color: white;
+}
+
+.btn-eliminar:hover {
+    background-color: #c53030;
+}
+
+/* Estilos para impresión */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #areaImpresion, #areaImpresion * {
+        visibility: visible;
+    }
+    #areaImpresion {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+        border: none;
+    }
+    .btn-editar, .btn-eliminar, .botones-reporte {
+        display: none !important;
+    }
+    #tablaInventario th:last-child,
+    #tablaInventario td:last-child {
+        display: none !important;
+    }
+}
+
+.modal-imagen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+.modal-contenido {
+    max-width: 90%;
+    width: 680px;
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+.modal-contenido img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
+
+.modal-contenido p {
+    margin-top: 0;
+    color: #2d3748;
+    font-weight: 600;
+}
+
+td img.imagen-clickeable {
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+}
+
+td img.imagen-clickeable:hover {
+    transform: scale(1.06);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dos-columnas {
+        grid-template-columns: 1fr;
+    }
+    header h1 {
+        font-size: 1.4rem;
+    }
+}
