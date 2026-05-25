@@ -380,8 +380,8 @@ function calcularTotalesVentas() {
 
     const ahora = new Date();
     const inicioDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
-    const diaSemana = ahora.getDay();
-    const inicioSemana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - diaSemana).getTime();
+    const diasDesdeLunes = ahora.getDay() === 0 ? 6 : ahora.getDay() - 1;
+    const inicioSemana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - diasDesdeLunes).getTime();
     const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1).getTime();
 
     let dia = 0, semana = 0, mes = 0;
